@@ -43,6 +43,7 @@ public class StVectorsTest {
   static final File ROOT = new File("..");
   static final File CODESYS = new File(ROOT, "codesys/test/TSF_TestVectors.st");
   static final File SIEMENS = new File(ROOT, "siemens/test/TSF_TestVectors.db");
+  static final File EXPORT_RESULTS = new File(ROOT, "codesys/tools/export_results.py");
   static final File OUT = new File("target/st-vectors");
 
   /** Results of one recording case. */
@@ -71,6 +72,28 @@ public class StVectorsTest {
     }
     check(CODESYS, Render.codesys(recordings, stepCases));
     check(SIEMENS, Render.siemens(recordings, stepCases));
+    String script = read(EXPORT_RESULTS);
+    script = withFallbackCount(script, "TSF_TestVectors.CASE_COUNT", stepCases.size());
+    script = withFallbackCount(script, "TSF_TestVectors.REC_COUNT", recordings.size());
+    check(EXPORT_RESULTS, script);
+  }
+
+  /**
+   * export_results.py falls back to the case counts of the current vectors when the PLC does not
+   * let it read the constants online; the generator keeps those fallbacks in step with the vectors.
+   * Returns the script with the fallback of {@code constant} set to {@code value}.
+   */
+  static String withFallbackCount(String script, String constant, int value) {
+    String call = "count(\"" + constant + "\", ";
+    int at = script.indexOf(call);
+    assertTrue(EXPORT_RESULTS + " has no fallback count for " + constant, at >= 0);
+    int from = at + call.length();
+    int to = script.indexOf(')', from);
+    return script.substring(0, from) + value + script.substring(to);
+  }
+
+  static String read(File file) throws IOException {
+    return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
   }
 
   static RecordingResult runRecording(StPatterns.RecordingCase c) throws IOException {

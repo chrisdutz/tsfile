@@ -66,6 +66,15 @@ def main():
         except Exception as e:
             return u"<%s>" % e
 
+    def count(constant, default):
+        # values come with their type, e.g. INT#28; constants may not be readable online, then
+        # the counts of the current vectors apply (StVectorsTest keeps these defaults in step with
+        # the vectors)
+        try:
+            return int(read(constant).split("#")[-1])
+        except ValueError:
+            return default
+
     out = []
     for name in ("Finished", "Passed", "FailedCheck", "NowMs"):
         out.append(u"TSF_TestPlatform.%s = %s" % (name, read("TSF_TestPlatform." + name)))
@@ -83,14 +92,8 @@ def main():
     out.append(u"")
     out.append(u"case\t" + u"\t".join(FIELDS))
     passed = []
-    for array, count, default in (("Results", "TSF_TestVectors.CASE_COUNT", 28),
-                                  ("RecResults", "TSF_TestVectors.REC_COUNT", 32)):
-        try:
-            # values come with their type, e.g. INT#28
-            n = int(read(count).split("#")[-1])
-        except ValueError:
-            # constants may not be readable online: the counts of the current vectors
-            n = default
+    for array, n in (("Results", count("TSF_TestVectors.CASE_COUNT", 39)),
+                     ("RecResults", count("TSF_TestVectors.REC_COUNT", 32))):
         for i in range(1, n + 1):
             prefix = u"TSF_TestMain.%s[%d]." % (array, i)
             if read(prefix + "Passed").upper() == u"TRUE":

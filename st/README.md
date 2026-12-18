@@ -402,7 +402,9 @@ On TwinCAT the file goes to the TwinCAT boot directory of the controller (on Win
 on TwinCAT/BSD `/usr/local/etc/TwinCAT/3.1/Boot/`); to write elsewhere, set
 `TSF_TestMain.Dump.Directory` online to an absolute directory ending in a separator.
 `Dump.ErrorId` holds the error number of a failed file function (Beckhoff ADS return codes, for
-example 1804 = path not found).
+example 1804 = path not found), or `16#FFFFFFFF` when a write wrote fewer bytes than asked
+without reporting an error (for example on a full disk); in both cases the dump stops and closes
+the file, and `DumpDone` stays FALSE.
 
 On Siemens there is no dump to a file: `FirstBadByte` and `FirstBadWindow` locate the difference,
 and the message bytes can be read online in the instance DB of `TSF_TestMain` (`Block4k`,
